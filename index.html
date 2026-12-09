@@ -311,4 +311,1233 @@
               <select id="game-single-surah" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
             </div>
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5"
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Jumlah Soal</label>
+              <select id="game-count" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="5">5 Soal (Cepat)</option>
+                <option value="10" selected>10 Soal (Standar)</option>
+                <option value="15">15 Soal (Tantangan)</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="btn-start-game" type="button" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition transform active:scale-95">
+            <i data-lucide="play-circle" class="w-5 h-5"></i> Mulai Permainan
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Game Stage -->
+      <div id="game-stage" class="hidden space-y-5">
+        <!-- Game HUD -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button id="btn-quit-game" type="button" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 hover:text-rose-600 dark:hover:bg-rose-950/50 transition" title="Keluar Game">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <div>
+              <span id="hud-mode-label" class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Sambung Ayat</span>
+              <div class="text-sm font-bold">Soal <span id="hud-q-num">1</span> / <span id="hud-q-total">10</span></div>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="flex-1 max-w-xs hidden sm:block">
+            <div class="h-2.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="hud-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 10%"></div>
+            </div>
+          </div>
+
+          <!-- Hearts & Score -->
+          <div class="flex items-center gap-4">
+            <div id="hud-hearts" class="flex items-center gap-1 text-rose-500"></div>
+            <div class="px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 text-xs font-extrabold">
+              Skor: <span id="hud-score">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Loading -->
+        <div id="game-loading" class="hidden py-16 text-center space-y-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div class="w-10 h-10 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mx-auto"></div>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Menyiapkan soal & audio murottal...</p>
+        </div>
+
+        <!-- Question Card -->
+        <div id="game-card" class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="q-badge" class="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 text-xs font-bold">
+              Surah An-Nas • Ayat 1
+            </span>
+            <button id="btn-hint" type="button" class="px-3 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 text-amber-700 dark:text-amber-300 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i> Petunjuk
+            </button>
+          </div>
+
+          <!-- Audio Prompt Player -->
+          <div class="flex flex-col items-center justify-center py-4 px-4 rounded-2xl bg-gradient-to-b from-emerald-50/80 to-stone-50 dark:from-emerald-950/30 dark:to-slate-900 border border-emerald-200/60 dark:border-emerald-800/40 text-center space-y-4">
+            <button id="btn-play-prompt" type="button" class="relative w-16 h-16 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-lg shadow-emerald-600/30 transition transform active:scale-95">
+              <i data-lucide="volume-2" class="w-7 h-7"></i>
+            </button>
+            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Klik untuk memutar / mengulang audio ayat</p>
+
+            <div id="q-arabic-box" class="w-full pt-2">
+              <p id="q-arabic-text" class="font-arabic text-2xl sm:text-3xl text-slate-900 dark:text-slate-100 leading-loose" dir="rtl"></p>
+            </div>
+            <p id="q-hint-text" class="hidden text-sm text-emerald-700 dark:text-emerald-300 italic max-w-xl"></p>
+          </div>
+
+          <!-- Dynamic Answer Area (Multiple Choice OR Word Puzzle) -->
+          <div id="q-answer-area" class="space-y-4"></div>
+
+          <!-- Feedback Banner -->
+          <div id="q-feedback" class="hidden p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div id="q-feedback-icon" class="mt-0.5"></div>
+              <div>
+                <h4 id="q-feedback-title" class="font-bold text-sm"></h4>
+                <p id="q-feedback-desc" class="text-xs mt-0.5 opacity-90"></p>
+              </div>
+            </div>
+            <button id="btn-next-q" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm whitespace-nowrap transition">
+              Lanjut →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Result Screen -->
+      <div id="game-result" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-8 border border-slate-200/80 dark:border-slate-800 shadow-sm text-center max-w-xl mx-auto space-y-6">
+        <div class="w-20 h-20 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-500 flex items-center justify-center mx-auto">
+          <i data-lucide="trophy" class="w-10 h-10"></i>
+        </div>
+        <div>
+          <h2 id="res-title" class="text-2xl font-extrabold text-emerald-950 dark:text-emerald-50">Masya Allah, Luar Biasa!</h2>
+          <p id="res-subtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-1">Kamu telah menyelesaikan sesi latihan hafalan.</p>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Skor</div>
+            <div id="res-score" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Benar</div>
+            <div id="res-correct" class="text-xl font-extrabold text-amber-500 mt-1">0/0</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Akurasi</div>
+            <div id="res-accuracy" class="text-xl font-extrabold text-teal-600 dark:text-teal-400 mt-1">0%</div>
+          </div>
+        </div>
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <button id="btn-play-again" type="button" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">
+            Main Lagi
+          </button>
+          <button id="btn-back-to-menu" type="button" class="px-6 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-sm transition">
+            Pilih Mode Lain
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ACHIEVEMENTS ==================== -->
+    <section id="view-achievements" class="hidden space-y-6">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total XP</div>
+          <div id="ach-xp" class="text-2xl font-extrabold text-amber-500 mt-1">0</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Surah Dikuasai</div>
+          <div id="ach-mastered" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0 / 37</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Streak Terbaik</div>
+          <div id="ach-best-streak" class="text-2xl font-extrabold text-orange-500 mt-1">0</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Game Selesai</div>
+          <div id="ach-games" class="text-2xl font-extrabold text-teal-600 dark:text-teal-400 mt-1">0</div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold">Lencana Pencapaian</h2>
+          <button id="btn-reset-progress" type="button" class="text-xs font-semibold text-rose-600 hover:underline">
+            Reset Progres
+          </button>
+        </div>
+        <div id="badges-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 max-w-sm w-full border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
+      <h3 class="text-lg font-bold">Reset Semua Progres?</h3>
+      <p class="text-sm text-slate-500 dark:text-slate-400">Semua XP, streak, dan daftar surah yang sudah ditandai hafal akan dihapus.</p>
+      <div class="flex justify-end gap-2">
+        <button id="btn-cancel-reset" type="button" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Batal</button>
+        <button id="btn-confirm-reset" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Ya, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Global Audio Element -->
+  <audio id="quran-audio" preload="auto"></audio>
+
+  <script>
+    // ==================== 1. DATA JUZ 30 (SURAH 78 - 114) ====================
+    const JUZ_30_SURAHS = [
+      { id: 78, name: "An-Naba'", arabic: "النبإ", meaning: "Berita Besar", ayahs: 40, type: "Makkiyah", group: "long" },
+      { id: 79, name: "An-Nazi'at", arabic: "النازعات", meaning: "Malaikat yang Mencabut", ayahs: 46, type: "Makkiyah", group: "long" },
+      { id: 80, name: "'Abasa", arabic: "عبس", meaning: "Bermuka Masam", ayahs: 42, type: "Makkiyah", group: "long" },
+      { id: 81, name: "At-Takwir", arabic: "التكوير", meaning: "Penggulungan", ayahs: 29, type: "Makkiyah", group: "long" },
+      { id: 82, name: "Al-Infitar", arabic: "الإنفطار", meaning: "Terbelah", ayahs: 19, type: "Makkiyah", group: "long" },
+      { id: 83, name: "Al-Mutaffifin", arabic: "المطففين", meaning: "Orang-Orang Curang", ayahs: 36, type: "Makkiyah", group: "long" },
+      { id: 84, name: "Al-Insyiqaq", arabic: "الإنشقاق", meaning: "Terbelah", ayahs: 25, type: "Makkiyah", group: "long" },
+      { id: 85, name: "Al-Buruj", arabic: "البروج", meaning: "Gugusan Bintang", ayahs: 22, type: "Makkiyah", group: "long" },
+      { id: 86, name: "At-Tariq", arabic: "الطارق", meaning: "Yang Datang di Malam Hari", ayahs: 17, type: "Makkiyah", group: "long" },
+      { id: 87, name: "Al-A'la", arabic: "الأعلى", meaning: "Yang Paling Tinggi", ayahs: 19, type: "Makkiyah", group: "medium" },
+      { id: 88, name: "Al-Ghasyiyah", arabic: "الغاشية", meaning: "Hari Pembalasan", ayahs: 26, type: "Makkiyah", group: "medium" },
+      { id: 89, name: "Al-Fajr", arabic: "الفجر", meaning: "Fajar", ayahs: 30, type: "Makkiyah", group: "medium" },
+      { id: 90, name: "Al-Balad", arabic: "البلد", meaning: "Negeri", ayahs: 20, type: "Makkiyah", group: "medium" },
+      { id: 91, name: "Asy-Syams", arabic: "الشمس", meaning: "Matahari", ayahs: 15, type: "Makkiyah", group: "medium" },
+      { id: 92, name: "Al-Lail", arabic: "الليل", meaning: "Malam", ayahs: 21, type: "Makkiyah", group: "medium" },
+      { id: 93, name: "Ad-Duha", arabic: "الضحى", meaning: "Waktu Dhuha", ayahs: 11, type: "Makkiyah", group: "short" },
+      { id: 94, name: "Al-Insyirah", arabic: "الشرح", meaning: "Melapangkan", ayahs: 8, type: "Makkiyah", group: "short" },
+      { id: 95, name: "At-Tin", arabic: "التين", meaning: "Buah Tin", ayahs: 8, type: "Makkiyah", group: "short" },
+      { id: 96, name: "Al-'Alaq", arabic: "العلق", meaning: "Segumpal Darah", ayahs: 19, type: "Makkiyah", group: "short" },
+      { id: 97, name: "Al-Qadr", arabic: "القدر", meaning: "Kemuliaan", ayahs: 5, type: "Makkiyah", group: "short" },
+      { id: 98, name: "Al-Bayyinah", arabic: "البينة", meaning: "Bukti Nyata", ayahs: 8, type: "Madaniyah", group: "short" },
+      { id: 99, name: "Az-Zalzalah", arabic: "الزلزلة", meaning: "Goncangan", ayahs: 8, type: "Madaniyah", group: "short" },
+      { id: 100, name: "Al-'Adiyat", arabic: "العاديات", meaning: "Kuda Perang", ayahs: 11, type: "Makkiyah", group: "short" },
+      { id: 101, name: "Al-Qari'ah", arabic: "القارعة", meaning: "Hari Kiamat", ayahs: 11, type: "Makkiyah", group: "short" },
+      { id: 102, name: "At-Takatsur", arabic: "التكاثر", meaning: "Bermegah-megahan", ayahs: 8, type: "Makkiyah", group: "short" },
+      { id: 103, name: "Al-'Asr", arabic: "العصر", meaning: "Masa", ayahs: 3, type: "Makkiyah", group: "short" },
+      { id: 104, name: "Al-Humazah", arabic: "الهمزة", meaning: "Pengumpat", ayahs: 9, type: "Makkiyah", group: "short" },
+      { id: 105, name: "Al-Fil", arabic: "الفيل", meaning: "Gajah", ayahs: 5, type: "Makkiyah", group: "short" },
+      { id: 106, name: "Quraisy", arabic: "قريش", meaning: "Suku Quraisy", ayahs: 4, type: "Makkiyah", group: "short" },
+      { id: 107, name: "Al-Ma'un", arabic: "الماعون", meaning: "Barang Berguna", ayahs: 7, type: "Makkiyah", group: "short" },
+      { id: 108, name: "Al-Kautsar", arabic: "الكوثر", meaning: "Nikmat Berlimpah", ayahs: 3, type: "Makkiyah", group: "short" },
+      { id: 109, name: "Al-Kafirun", arabic: "الكافرون", meaning: "Orang-Orang Kafir", ayahs: 6, type: "Makkiyah", group: "short" },
+      { id: 110, name: "An-Nasr", arabic: "النصر", meaning: "Pertolongan", ayahs: 3, type: "Madaniyah", group: "short" },
+      { id: 111, name: "Al-Lahab", arabic: "المسد", meaning: "Gejolak Api", ayahs: 5, type: "Makkiyah", group: "short" },
+      { id: 112, name: "Al-Ikhlas", arabic: "الإخلاص", meaning: "Ikhlas", ayahs: 4, type: "Makkiyah", group: "short" },
+      { id: 113, name: "Al-Falaq", arabic: "الفلق", meaning: "Waktu Subuh", ayahs: 5, type: "Makkiyah", group: "short" },
+      { id: 114, name: "An-Nas", arabic: "الناس", meaning: "Manusia", ayahs: 6, type: "Makkiyah", group: "short" }
+    ];
+
+    // Built-in offline fallback for core short surahs
+    const FALLBACK_DATA = {
+      114: [
+        { number: 6231, numberInSurah: 1, text: "قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ", translation: "Katakanlah: 'Aku berlindung kepada Tuhan (yang memelihara dan menguasai) manusia.'" },
+        { number: 6232, numberInSurah: 2, text: "مَلِكِ ٱلنَّاسِ", translation: "Raja manusia." },
+        { number: 6233, numberInSurah: 3, text: "إِلَـٰهِ ٱلنَّاسِ", translation: "Sembahan manusia." },
+        { number: 6234, numberInSurah: 4, text: "مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ", translation: "Dari kejahatan (bisikan) syaitan yang biasa bersembunyi," },
+        { number: 6235, numberInSurah: 5, text: "ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ", translation: "yang membisikkan (kejahatan) ke dalam dada manusia," },
+        { number: 6236, numberInSurah: 6, text: "مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ", translation: "dari (golongan) jin dan manusia." }
+      ],
+      113: [
+        { number: 6226, numberInSurah: 1, text: "قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ", translation: "Katakanlah: 'Aku berlindung kepada Tuhan Yang Menguasai subuh,'" },
+        { number: 6227, numberInSurah: 2, text: "مِن شَرِّ مَا خَلَقَ", translation: "dari kejahatan makhluk-Nya," },
+        { number: 6228, numberInSurah: 3, text: "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ", translation: "dan dari kejahatan malam apabila telah gelap gulita," },
+        { number: 6229, numberInSurah: 4, text: "وَمِن شَرِّ ٱلنَّفَّـٰثَـٰتِ فِى ٱلْعُقَدِ", translation: "dan dari kejahatan wanita-wanita tukang sihir yang menghembus pada buhul-buhul," },
+        { number: 6230, numberInSurah: 5, text: "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ", translation: "dan dari kejahatan pendengki bila ia dengki." }
+      ],
+      112: [
+        { number: 6222, numberInSurah: 1, text: "قُلْ هُوَ ٱللَّهُ أَحَدٌ", translation: "Katakanlah: 'Dialah Allah, Yang Maha Esa.'" },
+        { number: 6223, numberInSurah: 2, text: "ٱللَّهُ ٱلصَّمَدُ", translation: "Allah adalah Tuhan yang bergantung kepada-Nya segala sesuatu." },
+        { number: 6224, numberInSurah: 3, text: "لَمْ يَلِدْ وَلَمْ يُولَدْ", translation: "Dia tiada beranak dan tidak pula diperanakkan," },
+        { number: 6225, numberInSurah: 4, text: "وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌ", translation: "dan tidak ada seorangpun yang setara dengan Dia." }
+      ],
+      108: [
+        { number: 6205, numberInSurah: 1, text: "إِنَّآ أَعْطَيْنَـٰكَ ٱلْكَوْثَرَ", translation: "Sesungguhnya Kami telah memberikan kepadamu nikmat yang banyak." },
+        { number: 6206, numberInSurah: 2, text: "فَصَلِّ لِرَبِّكَ وَٱنْحَرْ", translation: "Maka dirikanlah shalat karena Tuhanmu; dan berkorbanlah." },
+        { number: 6207, numberInSurah: 3, text: "إِنَّ شَانِئَكَ هُوَ ٱلْأَبْتَرُ", translation: "Sesungguhnya orang-orang yang membenci kamu dialah yang terputus." }
+      ],
+      103: [
+        { number: 6177, numberInSurah: 1, text: "وَٱلْعَصْرِ", translation: "Demi masa." },
+        { number: 6178, numberInSurah: 2, text: "إِنَّ ٱلْإِنسَـٰنَ لَفِى خُسْرٍ", translation: "Sesungguhnya manusia itu benar-benar dalam kerugian," },
+        { number: 6179, numberInSurah: 3, text: "إِلَّا ٱلَّذِينَ ٱمَنُوا۟ وَعَمِلُوا۟ ٱلصَّـٰلِحَـٰتِ وَتَوَاصَوْا۟ بِٱلْحَقِّ وَتَوَاصَوْا۟ بِٱلصَّبْرِ", translation: "kecuali orang-orang yang beriman dan mengerjakan amal saleh dan nasihat-menasihati supaya menaati kebenaran dan nasihat-menasihati supaya menetapi kesabaran." }
+      ]
+    };
+
+    const BADGES = [
+      { id: "first_step", title: "Langkah Pertama", desc: "Selesaikan 1 game hafalan Juz 30", icon: "footprints", check: s => s.gamesPlayed >= 1 },
+      { id: "surah_1", title: "Hafiz Pemula", desc: "Kuasai minimal 1 surah Juz 30", icon: "book-check", check: s => s.mastered.length >= 1 },
+      { id: "surah_5", title: "Penjaga Ayat", desc: "Kuasai minimal 5 surah Juz 30", icon: "shield-check", check: s => s.mastered.length >= 5 },
+      { id: "streak_5", title: "Konsisten 5x", desc: "Raih streak 5 jawaban benar beruntun", icon: "flame", check: s => s.bestStreak >= 5 },
+      { id: "xp_500", title: "Pejuang 500 XP", desc: "Kumpulkan total 500 XP", icon: "sparkles", check: s => s.xp >= 500 },
+      { id: "juz_master", title: "Khatam Juz 'Amma", desc: "Kuasai seluruh 37 surah di Juz 30", icon: "crown", check: s => s.mastered.length >= 37 }
+    ];
+
+    // ==================== 2. STATE & STORAGE ====================
+    const surahCache = {}; // { [surahId_reciter]: Array<Ayah> }
+    let state = {
+      xp: 0,
+      streak: 0,
+      bestStreak: 0,
+      gamesPlayed: 0,
+      mastered: [],
+      inProgress: [],
+      reciter: "ar.alafasy",
+      sfxEnabled: true,
+      darkMode: false
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem("hafiz_juz30_v1");
+        if (saved) state = { ...state, ...JSON.parse(saved) };
+      } catch (e) {}
+      if (state.darkMode) document.documentElement.classList.add("dark");
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("hafiz_juz30_v1", JSON.stringify(state));
+      } catch (e) {}
+      updateHeaderStats();
+    }
+
+    // ==================== 3. WEB AUDIO API SFX ====================
+    let audioCtx = null;
+    function playSfx(type) {
+      if (!state.sfxEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "correct") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === "wrong") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(150, now + 0.22);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === "win") {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "sine";
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + i * 0.1);
+            g.gain.setValueAtTime(0.14, now + i * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.35);
+            o.start(now + i * 0.1);
+            o.stop(now + i * 0.1 + 0.35);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const colors = type === "success"
+        ? "bg-emerald-700 text-white"
+        : type === "error"
+        ? "bg-rose-600 text-white"
+        : "bg-slate-800 text-white";
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300 ${colors}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    // ==================== 4. API & AUDIO FETCHING ====================
+    async function fetchSurahAyahs(surahId) {
+      const reciter = state.reciter || "ar.alafasy";
+      const key = `${surahId}_${reciter}`;
+      if (surahCache[key]) return surahCache[key];
+
+      try {
+        const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahId}/editions/quran-uthmani,id.indonesian,${reciter}`);
+        if (!res.ok) throw new Error("API error");
+        const json = await res.json();
+        if (json.code !== 200 || !json.data || json.data.length < 3) throw new Error("Invalid payload");
+
+        const arabicEd = json.data[0].ayahs;
+        const transEd = json.data[1].ayahs;
+        const audioEd = json.data[2].ayahs;
+
+        const merged = arabicEd.map((a, idx) => ({
+          number: a.number,
+          numberInSurah: a.numberInSurah,
+          text: a.text,
+          translation: transEd[idx] ? transEd[idx].text : "",
+          audio: audioEd[idx] && audioEd[idx].audio
+            ? audioEd[idx].audio
+            : `https://cdn.islamic.network/quran/audio/128/${reciter}/${a.number}.mp3`
+        }));
+        surahCache[key] = merged;
+        return merged;
+      } catch (err) {
+        if (FALLBACK_DATA[surahId]) {
+          const fallback = FALLBACK_DATA[surahId].map(a => ({
+            ...a,
+            audio: `https://cdn.islamic.network/quran/audio/128/${reciter}/${a.number}.mp3`
+          }));
+          surahCache[key] = fallback;
+          return fallback;
+        }
+        throw err;
+      }
+    }
+
+    const quranAudio = document.getElementById("quran-audio");
+    let currentPlayingBtn = null;
+    let onAudioEndedCallback = null;
+
+    function stopAudio() {
+      quranAudio.pause();
+      quranAudio.currentTime = 0;
+      if (currentPlayingBtn) {
+        currentPlayingBtn.classList.remove("audio-pulse", "ring-2", "ring-emerald-400");
+        currentPlayingBtn = null;
+      }
+      onAudioEndedCallback = null;
+    }
+
+    function playAyahAudio(url, btnEl = null, onEnded = null) {
+      stopAudio();
+      if (!url) return;
+      quranAudio.src = url;
+      quranAudio.playbackRate = parseFloat(document.getElementById("select-speed").value || "1");
+      currentPlayingBtn = btnEl;
+      if (btnEl) btnEl.classList.add("audio-pulse");
+      onAudioEndedCallback = onEnded;
+
+      quranAudio.play().catch(() => {
+        showToast("Gagal memutar audio. Periksa koneksi internet.", "error");
+        stopAudio();
+      });
+    }
+
+    quranAudio.addEventListener("ended", () => {
+      const cb = onAudioEndedCallback;
+      if (currentPlayingBtn) {
+        currentPlayingBtn.classList.remove("audio-pulse");
+        currentPlayingBtn = null;
+      }
+      onAudioEndedCallback = null;
+      if (cb) cb();
+    });
+
+    // ==================== 5. NAVIGATION & UI RENDERING ====================
+    function switchTab(tabName) {
+      stopAudio();
+      learnState.isPlayingAll = false;
+      updatePlayAllBtn();
+
+      ["surahs", "learn", "game", "achievements"].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tabName);
+      });
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle("border-emerald-600", active);
+        btn.classList.toggle("text-emerald-700", active);
+        btn.classList.toggle("dark:text-emerald-400", active);
+        btn.classList.toggle("border-transparent", !active);
+        btn.classList.toggle("text-slate-500", !active);
+        btn.classList.toggle("dark:text-slate-400", !active);
+      });
+      if (tabName === "achievements") renderAchievements();
+      if (tabName === "surahs") renderSurahGrid();
+    }
+
+    function updateHeaderStats() {
+      document.getElementById("stat-xp").textContent = state.xp;
+      document.getElementById("stat-streak").textContent = state.streak;
+      document.getElementById("stat-mastered").textContent = state.mastered.length;
+    }
+
+    function renderSurahGrid() {
+      const query = document.getElementById("search-surah").value.trim().toLowerCase();
+      const statusFilter = document.getElementById("filter-status").value;
+      const grid = document.getElementById("surah-grid");
+
+      const filtered = JUZ_30_SURAHS.filter(s => {
+        const matchText = !query ||
+          s.name.toLowerCase().includes(query) ||
+          s.meaning.toLowerCase().includes(query) ||
+          String(s.id).includes(query);
+        const isMastered = state.mastered.includes(s.id);
+        const isInProg = state.inProgress.includes(s.id) && !isMastered;
+        if (statusFilter === "mastered" && !isMastered) return false;
+        if (statusFilter === "inprogress" && !isInProg) return false;
+        if (statusFilter === "unstarted" && (isMastered || isInProg)) return false;
+        return matchText;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 dark:text-slate-400">Tidak ada surah yang cocok dengan pencarianmu.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(s => {
+        const isMastered = state.mastered.includes(s.id);
+        const isInProg = state.inProgress.includes(s.id) && !isMastered;
+        const badge = isMastered
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">Hafal</span>`
+          : isInProg
+          ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 text-[11px] font-bold">Belajar</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 text-[11px] font-medium">Baru</span>`;
+
+        return `
+          <div class="group bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-500 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/70 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 font-bold text-sm flex items-center justify-center">
+                  ${s.id}
+                </div>
+                <div>
+                  <h3 class="font-bold text-slate-900 dark:text-slate-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition">${s.name}</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">${s.meaning} • ${s.ayahs} Ayat</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="font-arabic text-xl text-emerald-800 dark:text-emerald-300 leading-none">${s.arabic}</div>
+                <div class="mt-1.5">${badge}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <button type="button" data-action="learn" data-id="${s.id}" class="flex-1 py-2 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-600 hover:text-white dark:hover:bg-emerald-600 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="headphones" class="w-3.5 h-3.5"></i> Muraja'ah
+              </button>
+              <button type="button" data-action="quiz" data-id="${s.id}" class="flex-1 py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-amber-500 hover:text-white text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="gamepad-2" class="w-3.5 h-3.5"></i> Uji Hafalan
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      lucide.createIcons();
+    }
+
+    // ==================== 6. MURAJA'AH AUDIO VIEW ====================
+    const learnState = {
+      surahId: 114,
+      ayahs: [],
+      hideArabic: false,
+      showTrans: true,
+      loopCount: 1, // 1, 3, 999
+      currentLoopDone: 0,
+      isPlayingAll: false,
+      currentIndex: 0
+    };
+
+    async function openLearnSurah(surahId) {
+      learnState.surahId = surahId;
+      learnState.isPlayingAll = false;
+      switchTab("learn");
+
+      if (!state.inProgress.includes(surahId)) {
+        state.inProgress.push(surahId);
+        saveState();
+      }
+
+      const meta = JUZ_30_SURAHS.find(s => s.id === surahId);
+      document.getElementById("learn-surah-title").textContent = `${meta.name} (${meta.id})`;
+      document.getElementById("learn-surah-arabic").textContent = meta.arabic;
+      document.getElementById("learn-surah-meta").textContent = `${meta.meaning} • ${meta.ayahs} Ayat • ${meta.type}`;
+
+      const listEl = document.getElementById("ayah-list");
+      const loadEl = document.getElementById("learn-loading");
+      listEl.innerHTML = "";
+      loadEl.classList.remove("hidden");
+
+      try {
+        learnState.ayahs = await fetchSurahAyahs(surahId);
+        renderAyahList();
+      } catch (e) {
+        listEl.innerHTML = `<div class="p-6 rounded-2xl bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 text-sm text-center">Gagal memuat surah dari server. Periksa koneksi internetmu atau coba surah pendek (Al-Ikhlas, Al-Falaq, An-Nas).</div>`;
+      } finally {
+        loadEl.classList.add("hidden");
+      }
+    }
+
+    function renderAyahList() {
+      const listEl = document.getElementById("ayah-list");
+      listEl.innerHTML = learnState.ayahs.map((a, idx) => `
+        <div id="ayah-card-${idx}" class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm transition">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 text-xs font-bold flex items-center justify-center">
+                ${a.numberInSurah}
+              </span>
+              <button type="button" data-play-idx="${idx}" class="relative w-9 h-9 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center transition" title="Putar Ayat ${a.numberInSurah}">
+                <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+              </button>
+            </div>
+            <p class="font-arabic text-2xl sm:text-3xl text-right text-slate-900 dark:text-slate-100 flex-1 leading-loose ${learnState.hideArabic ? 'blur-md select-none hover:blur-none transition' : ''}" dir="rtl">
+              ${a.text}
+            </p>
+          </div>
+          <p class="mt-3 text-sm text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-3 ${learnState.showTrans ? '' : 'hidden'}">
+            ${a.translation}
+          </p>
+        </div>
+      `).join("");
+      lucide.createIcons();
+    }
+
+    function updatePlayAllBtn() {
+      const btn = document.getElementById("btn-play-all");
+      if (learnState.isPlayingAll) {
+        btn.innerHTML = `<i data-lucide="square" class="w-4 h-4"></i> <span>Berhenti</span>`;
+        btn.classList.replace("bg-emerald-600", "bg-rose-600");
+        btn.classList.replace("hover:bg-emerald-700", "hover:bg-rose-700");
+      } else {
+        btn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i> <span>Putar Surah</span>`;
+        btn.classList.replace("bg-rose-600", "bg-emerald-600");
+        btn.classList.replace("hover:bg-rose-700", "hover:bg-emerald-700");
+      }
+      lucide.createIcons();
+    }
+
+    function playLearnIndex(idx) {
+      if (idx >= learnState.ayahs.length) {
+        learnState.isPlayingAll = false;
+        updatePlayAllBtn();
+        return;
+      }
+      learnState.currentIndex = idx;
+      document.querySelectorAll("[id^='ayah-card-']").forEach(el => el.classList.remove("ring-2", "ring-emerald-500"));
+      const card = document.getElementById(`ayah-card-${idx}`);
+      if (card) {
+        card.classList.add("ring-2", "ring-emerald-500");
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      const btn = document.querySelector(`[data-play-idx="${idx}"]`);
+      playAyahAudio(learnState.ayahs[idx].audio, btn, () => {
+        learnState.currentLoopDone++;
+        if (learnState.currentLoopDone < learnState.loopCount) {
+          playLearnIndex(idx);
+        } else {
+          learnState.currentLoopDone = 0;
+          if (learnState.isPlayingAll) {
+            playLearnIndex(idx + 1);
+          }
+        }
+      });
+    }
+
+    // ==================== 7. GAME ENGINE ====================
+    const gameState = {
+      mode: "sambung", // sambung | susun | tebak
+      scope: "short",
+      singleSurahId: 114,
+      totalQuestions: 10,
+      currentQ: 0,
+      score: 0,
+      hearts: 3,
+      correctCount: 0,
+      questions: [],
+      answered: false,
+      wordSelection: []
+    };
+
+    function populateSingleSurahSelect() {
+      const sel = document.getElementById("game-single-surah");
+      sel.innerHTML = JUZ_30_SURAHS.map(s => `<option value="${s.id}">${s.id}. ${s.name} (${s.ayahs} ayat)</option>`).join("");
+    }
+
+    function selectGameMode(mode) {
+      gameState.mode = mode;
+      document.querySelectorAll(".mode-card").forEach(c => {
+        const active = c.dataset.mode === mode;
+        c.classList.toggle("border-emerald-600", active);
+        c.classList.toggle("bg-emerald-50/70", active);
+        c.classList.toggle("dark:bg-emerald-950/40", active);
+        c.classList.toggle("border-slate-200", !active);
+        c.classList.toggle("dark:border-slate-700", !active);
+      });
+    }
+
+    async function startGame() {
+      stopAudio();
+      gameState.scope = document.getElementById("game-scope").value;
+      gameState.singleSurahId = parseInt(document.getElementById("game-single-surah").value, 10);
+      gameState.totalQuestions = parseInt(document.getElementById("game-count").value, 10);
+      gameState.currentQ = 0;
+      gameState.score = 0;
+      gameState.hearts = 3;
+      gameState.correctCount = 0;
+      gameState.questions = [];
+
+      document.getElementById("game-setup").classList.add("hidden");
+      document.getElementById("game-result").classList.add("hidden");
+      document.getElementById("game-stage").classList.remove("hidden");
+      document.getElementById("game-card").classList.add("hidden");
+      document.getElementById("game-loading").classList.remove("hidden");
+
+      const modeNames = { sambung: "Sambung Ayat", susun: "Susun Kata Ayat", tebak: "Tebak Surah (Audio)" };
+      document.getElementById("hud-mode-label").textContent = modeNames[gameState.mode];
+      updateHud();
+
+      try {
+        let candidateSurahs = JUZ_30_SURAHS;
+        if (gameState.scope === "single") {
+          candidateSurahs = JUZ_30_SURAHS.filter(s => s.id === gameState.singleSurahId);
+        } else if (gameState.scope !== "all") {
+          candidateSurahs = JUZ_30_SURAHS.filter(s => s.group === gameState.scope);
+        }
+
+        // Pick up to 5 random surahs from candidates to fetch efficiently
+        const shuffledSurahs = [...candidateSurahs].sort(() => Math.random() - 0.5).slice(0, 5);
+        const loadedPool = [];
+        for (const s of shuffledSurahs) {
+          try {
+            const ayahs = await fetchSurahAyahs(s.id);
+            loadedPool.push({ meta: s, ayahs });
+          } catch (e) {}
+        }
+
+        if (loadedPool.length === 0) {
+          // Fallback to built-in surahs
+          for (const id of [114, 113, 112, 108, 103]) {
+            const ayahs = await fetchSurahAyahs(id);
+            loadedPool.push({ meta: JUZ_30_SURAHS.find(x => x.id === id), ayahs });
+          }
+        }
+
+        // Build questions
+        for (let i = 0; i < gameState.totalQuestions; i++) {
+          const item = loadedPool[i % loadedPool.length];
+          if (gameState.mode === "sambung") {
+            const maxIdx = item.ayahs.length - 2;
+            const idx = Math.floor(Math.random() * (maxIdx + 1));
+            const promptAyah = item.ayahs[idx];
+            const correctAyah = item.ayahs[idx + 1];
+
+            // Build 3 distractors
+            const distractors = [];
+            const allAyahsFlat = loadedPool.flatMap(p => p.ayahs).filter(a => a.number !== correctAyah.number && a.number !== promptAyah.number);
+            const shuffledDist = allAyahsFlat.sort(() => Math.random() - 0.5);
+            for (const d of shuffledDist) {
+              if (distractors.length < 3 && !distractors.some(x => x.text === d.text)) {
+                distractors.push(d);
+              }
+            }
+            const options = [correctAyah, ...distractors].sort(() => Math.random() - 0.5);
+            gameState.questions.push({
+              type: "sambung",
+              surah: item.meta,
+              promptAyah,
+              correctAyah,
+              options
+            });
+          } else if (gameState.mode === "susun") {
+            // Pick an ayah with 3 to 9 words for fun puzzle
+            const suitable = item.ayahs.filter(a => {
+              const wc = a.text.trim().split(/\s+/).length;
+              return wc >= 3 && wc <= 10;
+            });
+            const target = suitable.length > 0
+              ? suitable[Math.floor(Math.random() * suitable.length)]
+              : item.ayahs[Math.floor(Math.random() * item.ayahs.length)];
+            const words = target.text.trim().split(/\s+/);
+            gameState.questions.push({
+              type: "susun",
+              surah: item.meta,
+              targetAyah: target,
+              words
+            });
+          } else {
+            // Tebak Surah
+            const target = item.ayahs[Math.floor(Math.random() * item.ayahs.length)];
+            const wrongSurahs = JUZ_30_SURAHS.filter(s => s.id !== item.meta.id).sort(() => Math.random() - 0.5).slice(0, 3);
+            const options = [item.meta, ...wrongSurahs].sort(() => Math.random() - 0.5);
+            gameState.questions.push({
+              type: "tebak",
+              surah: item.meta,
+              targetAyah: target,
+              options
+            });
+          }
+        }
+
+        document.getElementById("game-loading").classList.add("hidden");
+        document.getElementById("game-card").classList.remove("hidden");
+        renderCurrentQuestion();
+      } catch (err) {
+        showToast("Gagal menyiapkan soal. Coba lagi.", "error");
+        quitGame();
+      }
+    }
+
+    function updateHud() {
+      document.getElementById("hud-q-num").textContent = Math.min(gameState.currentQ + 1, gameState.totalQuestions);
+      document.getElementById("hud-q-total").textContent = gameState.totalQuestions;
+      document.getElementById("hud-score").textContent = gameState.score;
+      const pct = ((gameState.currentQ + 1) / gameState.totalQuestions) * 100;
+      document.getElementById("hud-progress-bar").style.width = `${pct}%`;
+
+      const heartsEl = document.getElementById("hud-hearts");
+      heartsEl.innerHTML = Array.from({ length: 3 }, (_, i) =>
+        `<i data-lucide="heart" class="w-4 h-4 ${i < gameState.hearts ? 'fill-rose-500 text-rose-500' : 'text-slate-300 dark:text-slate-700'}"></i>`
+      ).join("");
+      lucide.createIcons();
+    }
+
+    function renderCurrentQuestion() {
+      gameState.answered = false;
+      gameState.wordSelection = [];
+      updateHud();
+
+      const q = gameState.questions[gameState.currentQ];
+      const badge = document.getElementById("q-badge");
+      const arabicBox = document.getElementById("q-arabic-box");
+      const arabicText = document.getElementById("q-arabic-text");
+      const hintText = document.getElementById("q-hint-text");
+      const answerArea = document.getElementById("q-answer-area");
+      const feedback = document.getElementById("q-feedback");
+      const playPromptBtn = document.getElementById("btn-play-prompt");
+
+      feedback.classList.add("hidden");
+      hintText.classList.add("hidden");
+
+      if (q.type === "sambung") {
+        badge.textContent = `Sambung Ayat • ${q.surah.name} (Ayat ${q.promptAyah.numberInSurah} → ${q.correctAyah.numberInSurah})`;
+        arabicBox.classList.remove("hidden");
+        arabicText.textContent = q.promptAyah.text;
+        hintText.textContent = `Arti ayat ini: "${q.promptAyah.translation}"`;
+
+        playPromptBtn.onclick = () => playAyahAudio(q.promptAyah.audio, playPromptBtn);
+        playAyahAudio(q.promptAyah.audio, playPromptBtn);
+
+        answerArea.innerHTML = `
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Pilih lanjutan ayat berikutnya:</p>
+          <div class="grid grid-cols-1 gap-3">
+            ${q.options.map((opt, i) => `
+              <div class="flex items-center gap-2">
+                <button type="button" data-opt-audio="${i}" class="relative p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 transition" title="Dengarkan opsi">
+                  <i data-lucide="volume-2" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-opt-idx="${i}" class="opt-btn flex-1 text-right p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-emerald-500 bg-white dark:bg-slate-800/70 font-arabic text-xl sm:text-2xl leading-relaxed transition" dir="rtl">
+                  ${opt.text}
+                </button>
+              </div>
+            `).join("")}
+          </div>
+        `;
+        q.options.forEach((opt, i) => {
+          answerArea.querySelector(`[data-opt-audio="${i}"]`).onclick = (e) => {
+            playAyahAudio(opt.audio, e.currentTarget);
+          };
+          answerArea.querySelector(`[data-opt-idx="${i}"]`).onclick = () => handleMultipleChoice(i, q.options[i].number === q.correctAyah.number, q.correctAyah.translation);
+        });
+
+      } else if (q.type === "susun") {
+        badge.textContent = `Susun Kata • ${q.surah.name} (Ayat ${q.targetAyah.numberInSurah})`;
+        arabicBox.classList.add("hidden");
+        hintText.textContent = `Arti ayat: "${q.targetAyah.translation}"`;
+
+        playPromptBtn.onclick = () => playAyahAudio(q.targetAyah.audio, playPromptBtn);
+        playAyahAudio(q.targetAyah.audio, playPromptBtn);
+
+        const scrambled = q.words.map((w, idx) => ({ w, idx })).sort(() => Math.random() - 0.5);
+        gameState.scrambledWords = scrambled;
+
+        answerArea.innerHTML = `
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Susun kata menjadi ayat yang benar (dari kanan ke kiri):</p>
+          <div id="word-dropzone" class="min-h-[76px] p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border-2 border-dashed border-slate-300 dark:border-slate-700 flex flex-wrap gap-2 justify-start items-center" dir="rtl">
+            <span class="text-xs text-slate-400 font-sans">Ketuk kata di bawah untuk menyusun...</span>
+          </div>
+          <div id="word-bank" class="flex flex-wrap gap-2 justify-center pt-2" dir="rtl">
+            ${scrambled.map((item, pos) => `
+              <button type="button" data-bank-pos="${pos}" class="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 font-arabic text-xl shadow-sm transition">
+                ${item.w}
+              </button>
+            `).join("")}
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button id="btn-clear-words" type="button" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Ulangi Susunan</button>
+            <button id="btn-check-words" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">Periksa Jawaban</button>
+          </div>
+        `;
+        setupWordPuzzleEvents(q);
+
+      } else if (q.type === "tebak") {
+        badge.textContent = `Tebak Surah • Dengarkan Audio`;
+        arabicBox.classList.add("hidden");
+        arabicText.textContent = q.targetAyah.text;
+        hintText.textContent = `Petunjuk Teks: ${q.targetAyah.text} (${q.targetAyah.translation})`;
+
+        playPromptBtn.onclick = () => playAyahAudio(q.targetAyah.audio, playPromptBtn);
+        playAyahAudio(q.targetAyah.audio, playPromptBtn);
+
+        answerArea.innerHTML = `
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Ayat di atas berasal dari surah apa?</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${q.options.map((opt, i) => `
+              <button type="button" data-opt-idx="${i}" class="opt-btn p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-emerald-500 bg-white dark:bg-slate-800/70 text-left flex items-center justify-between transition">
+                <div>
+                  <div class="font-bold text-slate-900 dark:text-slate-100">${opt.id}. ${opt.name}</div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400">${opt.meaning}</div>
+                </div>
+                <span class="font-arabic text-xl text-emerald-700 dark:text-emerald-400">${opt.arabic}</span>
+              </button>
+            `).join("")}
+          </div>
+        `;
+        q.options.forEach((opt, i) => {
+          answerArea.querySelector(`[data-opt-idx="${i}"]`).onclick = () => handleMultipleChoice(i, opt.id === q.surah.id, `Ayat ke-${q.targetAyah.numberInSurah}: "${q.targetAyah.translation}"`);
+        });
+      }
+      lucide.createIcons();
+    }
+
+    function setupWordPuzzleEvents(q) {
+      const bank = document.getElementById("word-bank");
+      const dropzone = document.getElementById("word-dropzone");
+
+      function renderDropzone() {
+        if (gameState.wordSelection.length === 0) {
+          dropzone.innerHTML = `<span class="text-xs text-slate-400 font-sans">Ketuk kata di bawah untuk menyusun...</span>`;
+        } else {
+          dropzone.innerHTML = gameState.wordSelection.map((pos, idx) => `
+            <button type="button" data-drop-idx="${idx}" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-arabic text-xl shadow-sm hover:bg-rose-600 transition">
+              ${gameState.scrambledWords[pos].w}
+            </button>
+          `).join("");
+          dropzone.querySelectorAll("[data-drop-idx]").forEach(btn => {
+            btn.onclick = () => {
+              if (gameState.answered) return;
+              const dIdx = parseInt(btn.dataset.dropIdx, 10);
+              const removedPos = gameState.wordSelection.splice(dIdx, 1)[0];
+              bank.querySelector(`[data-bank-pos="${removedPos}"]`).classList.remove("opacity-30", "pointer-events-none");
+              renderDropzone();
+            };
+          });
+        }
+      }
+
+      bank.querySelectorAll("[data-bank-pos]").forEach(btn => {
+        btn.onclick = () => {
+          if (gameState.answered) return;
+          const pos = parseInt(btn.dataset.bankPos, 10);
+          gameState.wordSelection.push(pos);
+          btn.classList.add("opacity-30", "pointer-events-none");
+          renderDropzone();
+        };
+      });
+
+      document.getElementById("btn-clear-words").onclick = () => {
+        if (gameState.answered) return;
+        gameState.wordSelection = [];
+        bank.querySelectorAll("[data-bank-pos]").forEach(b => b.classList.remove("opacity-30", "pointer-events-none"));
+        renderDropzone();
+      };
+
+      document.getElementById("btn-check-words").onclick = () => {
+        if (gameState.answered) return;
+        if (gameState.wordSelection.length !== q.words.length) {
+          showToast("Susun semua kata terlebih dahulu!", "info");
+          return;
+        }
+        const userText = gameState.wordSelection.map(pos => gameState.scrambledWords[pos].w).join(" ");
+        const targetText = q.words.join(" ");
+        const isCorrect = userText === targetText;
+        showQuestionFeedback(isCorrect, isCorrect ? "Susunan ayatmu tepat!" : `Susunan yang benar: ${targetText}`);
+      };
+    }
+
+    function handleMultipleChoice(selectedIdx, isCorrect, explanation) {
+      if (gameState.answered) return;
+      const btns = document.querySelectorAll(".opt-btn");
+      btns.forEach((b, i) => {
+        b.classList.add("pointer-events-none");
+        if (i === selectedIdx) {
+          b.classList.add(isCorrect ? "border-emerald-500" : "border-rose-500", isCorrect ? "bg-emerald-50" : "bg-rose-50");
+          if (!isCorrect) b.classList.add("animate-shake");
+        }
+      });
+      showQuestionFeedback(isCorrect, explanation);
+    }
+
+    function showQuestionFeedback(isCorrect, detailText) {
+      gameState.answered = true;
+      const fb = document.getElementById("q-feedback");
+      const icon = document.getElementById("q-feedback-icon");
+      const title = document.getElementById("q-feedback-title");
+      const desc = document.getElementById("q-feedback-desc");
+
+      fb.classList.remove("hidden", "bg-emerald-50", "text-emerald-900", "dark:bg-emerald-950/60", "dark:text-emerald-100", "bg-rose-50", "text-rose-900", "dark:bg-rose-950/60", "dark:text-rose-100");
+
+      if (isCorrect) {
+        playSfx("correct");
+        gameState.score += 20;
+        gameState.correctCount++;
+        state.xp += 20;
+        state.streak++;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+        fb.classList.add("bg-emerald-50", "text-emerald-900", "dark:bg-emerald-950/60", "dark:text-emerald-100");
+        icon.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>`;
+        title.textContent = "Masya Allah, Benar! (+20 XP)";
+      } else {
+        playSfx("wrong");
+        gameState.hearts--;
+        state.streak = 0;
+
+        fb.classList.add("bg-rose-50", "text-rose-900", "dark:bg-rose-950/60", "dark:text-rose-100");
+        icon.innerHTML = `<i data-lucide="x-circle" class="w-5 h-5 text-rose-600"></i>`;
+        title.textContent = "Kurang Tepat!";
+      }
+      desc.textContent = detailText;
+      saveState();
+      updateHud();
+      lucide.createIcons();
+    }
+
+    function nextQuestion() {
+      stopAudio();
+      if (gameState.hearts <= 0 || gameState.currentQ + 1 >= gameState.totalQuestions) {
+        finishGame();
+      } else {
+        gameState.currentQ++;
+        renderCurrentQuestion();
+      }
+    }
+
+    function finishGame() {
+      stopAudio();
+      state.gamesPlayed++;
+      saveState();
+
+      document.getElementById("game-stage").classList.add("hidden");
+      document.getElementById("game-result").classList.remove("hidden");
+
+      const totalAnswered = gameState.hearts <= 0 ? gameState.currentQ + 1 : gameState.totalQuestions;
+      const acc = Math.round((gameState.correctCount / Math.max(1, totalAnswered)) * 100);
+
+      document.getElementById("res-score").textContent = gameState.score;
+      document.getElementById("res-correct").textContent = `${gameState.correctCount}/${totalAnswered}`;
+      document.getElementById("res-accuracy").textContent = `${acc}%`;
+      document.getElementById("res-title").textContent = gameState.hearts > 0 ? "Masya Allah, Selesai!" : "Kesempatan Habis, Terus Berlatih!";
+
+      if (acc >= 60) {
+        playSfx("win");
+        try { confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 } }); } catch (e) {}
+      }
+    }
+
+    function quitGame() {
+      stopAudio();
+      document.getElementById("game-stage").classList.add("hidden");
+      document.getElementById("game-result").classList.add("hidden");
+      document.getElementById("game-setup").classList.remove("hidden");
+    }
+
+    // ==================== 8. ACHIEVEMENTS VIEW ====================
+    function renderAchievements() {
+      document.getElementById("ach-xp").textContent = state.xp;
+      document.getElementById("ach-mastered").textContent = `${state.mastered.length} / 37`;
+      document.getElementById("ach-best-streak").textContent = state.bestStreak;
+      document.getElementById("ach-games").textContent = state.gamesPlayed;
+
+      const grid = document.getElementById("badges-grid");
+      grid.innerHTML = BADGES.map(b => {
+        const unlocked = b.check(state);
+        return `
+          <div class="p-4 rounded-2xl border ${unlocked ? 'border-amber-300 bg-amber-50/70 dark:bg-amber-950/30 dark:border-amber-700/50' : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 opacity-60'} flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl ${unlocked ? 'bg-amber-400 text-emerald-950' : 'bg-slate-200 dark:bg-slate-700 text-slate-500'} flex items-center justify-center shrink-0">
+              <i data-lucide="${b.icon}" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-sm">${b.title}</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${b.desc}</p>
+            </div>
+          </div>
+        `;
+      }).join("");
+      lucide.createIcons();
+    }
+
+    // ==================== 9. EVENT LISTENERS & INIT ====================
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      updateHeaderStats();
+      populateSingleSurahSelect();
+      document.getElementById("select-reciter").value = state.reciter;
+      renderSurahGrid();
+      lucide.createIcons();
+
+      // Navigation tabs
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (btn.dataset.tab === "learn" && learnState.ayahs.length === 0) {
+            openLearnSurah(learnState.surahId);
+          } else {
+            switchTab(btn.dataset.tab);
+          }
+        });
+      });
+
+      // Hero quick game button
+      document.getElementById("btn-quick-play-game").addEventListener("click", () => switchTab("game"));
+
+      // Theme toggle
+      document.getElementById("btn-theme").addEventListener("click", () => {
+        state.darkMode = !state.darkMode;
+        document.documentElement.classList.toggle("dark", state.darkMode);
+        saveState();
+      });
+
+      // SFX toggle
+      document.getElementById("btn-sfx").addEventListener("click", () => {
+        state.sfxEnabled = !state.sfxEnabled;
+        const btn = document.getElementById("btn-sfx");
+        btn.innerHTML = `<i data-lucide="${state.sfxEnabled ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>`;
+        lucide.createIcons();
+        saveState();
+        showToast(state.sfxEnabled ? "Efek suara aktif" : "Efek suara dimatikan");
+      });
+
+      // Surah grid search & filters
+      document.getElementById("search-surah").addEventListener("input", renderSurahGrid);
+      document.getElementById("filter-status").addEventListener("change", renderSurahGrid);
+      document.getElementById("select-reciter").addEventListener("change", (e) => {
+        state.reciter = e.target.value;
+        saveState();
+        showToast("Qari murottal diperbarui");
+        if (!document.getElementById("view-learn").classList.contains("hidden")) {
+          openLearnSurah(learnState.surahId);
+        }
+      });
+
+      // Surah grid card buttons (event delegation)
+      document.getElementById("surah-grid").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const id = parseInt(btn.dataset.id, 10);
+        if (btn.dataset.action === "learn") {
+          openLearnSurah(id);
+        } else if (btn.dataset.action === "quiz") {
+          switchTab("game");
+          document.getElementById("game-scope").value = "single";
+          document.getElementById("single-surah-wrapper").classList.remove("hidden");
+          document.getElementById("game-single-surah").value = id;
+        }
+      });
+
+      // Learn view controls
+      document.getElementById("btn-back-surahs").addEventListener("click", () => switchTab("surahs"));
+      document.getElementById("ayah-list").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-play-idx]");
+        if (!btn) return;
+        learnState.isPlayingAll = false;
+        learnState.currentLoopDone = 0;
+        updatePlayAllBtn();
+        playLearnIndex(parseInt(btn.dataset.playIdx, 10));
+      });
+
+      document.getElementById("btn-play-all").addEventListener("click", () => {
+        if (learnState.isPlayingAll) {
+          learnState.isPlayingAll = false;
+          stopAudio();
+          updatePlayAllBtn();
+        } else if (learnState.ayahs.length > 0) {
+          learnState.isPlayingAll = true;
+          learnState.currentLoopDone = 0;
+          updatePlayAllBtn();
+          playLearnIndex(0);
+        }
+      });
+
+      document.getElementById("btn-loop-mode").addEventListener("click", () => {
+        const cycles = [1, 3, 999];
+        const next = cycles[(cycles.indexOf(learnState.loopCount) + 1) % cycles.length];
+        learnState.loopCount = next;
+        document.getElementById("loop-label").textContent = next === 999 ? "Ulang: ∞" : `Ulang: ${next}x`;
+      });
+
+      document.getElementById("btn-toggle-arabic").addEventListener("click", () => {
+        learnState.hideArabic = !learnState.hideArabic;
+        renderAyahList();
+      });
+
+      document.getElementById("btn-toggle-trans").addEventListener("click", () => {
+        learnState.showTrans = !learnState.showTrans;
+        renderAyahList();
+      });
+
+      document.getElementById("btn-mark-memorized").addEventListener("click", () => {
+        if (!state.mastered.includes(learnState.surahId)) {
+          state.mastered.push(learnState.surahId);
+          state.xp += 50;
+          playSfx("win");
+          try { confetti({ particleCount: 50, spread: 50, origin: { y: 0.7 } }); } catch (e) {}
+          saveState();
+          showToast("Alhamdulillah! Surah ditandai sudah hafal (+50 XP)", "success");
+        } else {
+          showToast("Surah ini sudah ada dalam daftar hafalanmu.");
+        }
+      });
+
+      document.getElementById("btn-test-this-surah").addEventListener("click", () => {
+        switchTab("game");
+        document.getElementById("game-scope").value = "single";
+        document.getElementById("single-surah-wrapper").classList.remove("hidden");
+        document.getElementById("game-single-surah").value = learnState.surahId;
+      });
+
+      // Game setup controls
+      document.querySelectorAll(".mode-card").forEach(c => {
+        c.addEventListener("click", () => selectGameMode(c.dataset.mode));
+      });
+      document.getElementById("game-scope").addEventListener("change", (e) => {
+        document.getElementById("single-surah-wrapper").classList.toggle("hidden", e.target.value !== "single");
+      });
+      document.getElementById("btn-start-game").addEventListener("click", startGame);
+      document.getElementById("btn-quit-game").addEventListener("click", quitGame);
+      document.getElementById("btn-next-q").addEventListener("click", nextQuestion);
+      document.getElementById("btn-hint").addEventListener("click", () => {
+        document.getElementById("q-hint-text").classList.toggle("hidden");
+      });
+      document.getElementById("btn-play-again").addEventListener("click", startGame);
+      document.getElementById("btn-back-to-menu").addEventListener("click", quitGame);
+
+      // Reset modal
+      document.getElementById("btn-reset-progress").addEventListener("click", () => {
+        document.getElementById("reset-modal").classList.remove("hidden");
+      });
+      document.getElementById("btn-cancel-reset").addEventListener("click", () => {
+        document.getElementById("reset-modal").classList.add("hidden");
+      });
+      document.getElementById("btn-confirm-reset").addEventListener("click", () => {
+        state = { xp: 0, streak: 0, bestStreak: 0, gamesPlayed: 0, mastered: [], inProgress: [], reciter: state.reciter, sfxEnabled: state.sfxEnabled, darkMode: state.darkMode };
+        saveState();
+        document.getElementById("reset-modal").classList.add("hidden");
+        renderAchievements();
+        showToast("Progres telah direset.");
+      });
+    });
+  </script>
+</body>
+</html>
