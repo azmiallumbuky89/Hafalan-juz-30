@@ -81,9 +81,9 @@
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <!-- Brand -->
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-700 to-emerald-900 text-amber-300 flex items-center justify-center shadow-md shadow-emerald-900/20">
-          <i data-lucide="book-open" class="w-5 h-5"></i>
-        </div>
+        <button id="btn-header-avatar" type="button" class="w-10 h-10 rounded-xl overflow-hidden border-2 border-emerald-600/30 shadow-md shadow-emerald-900/15 hover:scale-105 transition shrink-0" title="Edit Avatar Saya">
+          <div id="header-avatar-preview" class="w-full h-full"></div>
+        </button>
         <div>
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-emerald-950 dark:text-emerald-50 leading-tight">
             Hafiz Juz 30
@@ -94,6 +94,10 @@
 
       <!-- Player Stats -->
       <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-yellow-50 dark:bg-yellow-950/50 border border-yellow-300/80 dark:border-yellow-700/40 text-yellow-700 dark:text-yellow-300 text-xs font-bold" title="Koin Saya">
+          <i data-lucide="coins" class="w-3.5 h-3.5 text-yellow-500"></i>
+          <span id="stat-coins">0</span> Koin
+        </div>
         <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-700/40 text-amber-700 dark:text-amber-300 text-xs font-bold" title="Total XP">
           <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i>
           <span id="stat-xp">0</span> XP
@@ -129,6 +133,9 @@
       </button>
       <button data-tab="game" class="nav-tab px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-2 transition">
         <i data-lucide="gamepad-2" class="w-4 h-4"></i> Arena Game
+      </button>
+      <button data-tab="avatar" class="nav-tab px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-2 transition">
+        <i data-lucide="user-circle" class="w-4 h-4"></i> Avatar Custom
       </button>
       <button data-tab="achievements" class="nav-tab px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-2 transition">
         <i data-lucide="trophy" class="w-4 h-4"></i> Pencapaian
@@ -414,10 +421,14 @@
           <h2 id="res-title" class="text-2xl font-extrabold text-emerald-950 dark:text-emerald-50">Masya Allah, Luar Biasa!</h2>
           <p id="res-subtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-1">Kamu telah menyelesaikan sesi latihan hafalan.</p>
         </div>
-        <div class="grid grid-cols-3 gap-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800">
             <div class="text-xs text-slate-500 dark:text-slate-400">Skor</div>
             <div id="res-score" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0</div>
+          </div>
+          <div class="p-4 rounded-xl bg-yellow-50 dark:bg-yellow-950/40 border border-yellow-200/70 dark:border-yellow-700/40">
+            <div class="text-xs text-yellow-700 dark:text-yellow-300">Koin Didapat</div>
+            <div id="res-coins" class="text-xl font-extrabold text-yellow-600 dark:text-yellow-400 mt-1">+0</div>
           </div>
           <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800">
             <div class="text-xs text-slate-500 dark:text-slate-400">Benar</div>
@@ -435,6 +446,35 @@
           <button id="btn-back-to-menu" type="button" class="px-6 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-sm transition">
             Pilih Mode Lain
           </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3.5: AVATAR CUSTOM ==================== -->
+    <section id="view-avatar" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Live Preview Card -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col items-center text-center space-y-4">
+          <div class="w-full flex items-center justify-between">
+            <h2 class="text-lg font-extrabold text-emerald-950 dark:text-emerald-50">Avatar Saya</h2>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-100 dark:bg-yellow-900/40 text-yellow-800 dark:text-yellow-300 text-xs font-bold">
+              <i data-lucide="coins" class="w-3.5 h-3.5"></i> <span id="avatar-coins-bal">0</span> Koin
+            </span>
+          </div>
+          <div id="avatar-big-preview" class="w-48 h-48 rounded-3xl overflow-hidden shadow-xl border-4 border-emerald-500/20"></div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Selesaikan game & hafalan untuk mengumpulkan koin dan membuka item avatar keren!</p>
+        </div>
+
+        <!-- Customization Shop -->
+        <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-5">
+          <div class="flex flex-wrap gap-2 border-b border-slate-100 dark:border-slate-800 pb-3" id="avatar-category-tabs">
+            <button type="button" data-acat="bg" class="acat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white transition">Latar</button>
+            <button type="button" data-acat="skin" class="acat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Kulit</button>
+            <button type="button" data-acat="headwear" class="acat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Penutup Kepala</button>
+            <button type="button" data-acat="accessory" class="acat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Aksesori</button>
+            <button type="button" data-acat="expression" class="acat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">Ekspresi</button>
+          </div>
+          <div id="avatar-items-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
         </div>
       </div>
     </section>
@@ -576,8 +616,44 @@
 
     // ==================== 2. STATE & STORAGE ====================
     const surahCache = {}; // { [surahId_reciter]: Array<Ayah> }
+    const AVATAR_CATALOG = {
+      bg: [
+        { id: "emerald", name: "Zamrud", color: "#059669", price: 0 },
+        { id: "sky", name: "Langit Cerah", color: "#0284c7", price: 20 },
+        { id: "gold", name: "Emas Sultan", color: "#d97706", price: 40 },
+        { id: "royal", name: "Ungu Malam", color: "#6d28d9", price: 50 },
+        { id: "rose", name: "Merah Delima", color: "#e11d48", price: 60 }
+      ],
+      skin: [
+        { id: "light", name: "Cerah", color: "#fde2c4", price: 0 },
+        { id: "medium", name: "Sawo Matang", color: "#d9a066", price: 0 },
+        { id: "tan", name: "Kecoklatan", color: "#a66e38", price: 0 },
+        { id: "dark", name: "Gelap", color: "#6e4726", price: 0 }
+      ],
+      headwear: [
+        { id: "none", name: "Polos", price: 0 },
+        { id: "peci_black", name: "Peci Hitam", price: 30 },
+        { id: "peci_white", name: "Peci Putih", price: 30 },
+        { id: "hijab", name: "Hijab Zamrud", price: 30 },
+        { id: "turban", name: "Sorban Imamah", price: 60 },
+        { id: "crown", name: "Mahkota Hafiz", price: 100 }
+      ],
+      accessory: [
+        { id: "none", name: "Tanpa Aksesori", price: 0 },
+        { id: "glasses", name: "Kacamata Pintar", price: 35 },
+        { id: "shades", name: "Kacamata Hitam", price: 50 },
+        { id: "headset", name: "Headset Murottal", price: 45 }
+      ],
+      expression: [
+        { id: "smile", name: "Senyum Ramah", price: 0 },
+        { id: "happy", name: "Semangat", price: 20 },
+        { id: "star", name: "Mata Bintang", price: 40 }
+      ]
+    };
+
     let state = {
       xp: 0,
+      coins: 0,
       streak: 0,
       bestStreak: 0,
       gamesPlayed: 0,
@@ -585,7 +661,9 @@
       inProgress: [],
       reciter: "ar.alafasy",
       sfxEnabled: true,
-      darkMode: false
+      darkMode: false,
+      avatar: { bg: "emerald", skin: "medium", headwear: "peci_black", accessory: "none", expression: "smile" },
+      unlockedAvatar: ["bg:emerald", "skin:light", "skin:medium", "skin:tan", "skin:dark", "headwear:none", "headwear:peci_black", "accessory:none", "expression:smile"]
     };
 
     function loadState() {
@@ -645,6 +723,72 @@
             g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.35);
             o.start(now + i * 0.1);
             o.stop(now + i * 0.1 + 0.35);
+          });
+        } else if (type === "siuuu") {
+          // Stadium cheer burst + rising CR7 Siuuu speech synthesis
+          const bufferSize = audioCtx.sampleRate * 1.1;
+          const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const output = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) output[i] = (Math.random() * 2 - 1) * 0.4;
+          const whiteNoise = audioCtx.createBufferSource();
+          whiteNoise.buffer = noiseBuffer;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(750, now);
+          filter.frequency.exponentialRampToValueAtTime(1400, now + 0.6);
+          const nGain = audioCtx.createGain();
+          nGain.gain.setValueAtTime(0.01, now);
+          nGain.gain.linearRampToValueAtTime(0.22, now + 0.15);
+          nGain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+          whiteNoise.connect(filter);
+          filter.connect(nGain);
+          nGain.connect(audioCtx.destination);
+          whiteNoise.start(now);
+          whiteNoise.stop(now + 1.1);
+
+          try {
+            if ("speechSynthesis" in window) {
+              window.speechSynthesis.cancel();
+              const utter = new SpeechSynthesisUtterance("Siiiuuuuuu!");
+              utter.pitch = 1.25;
+              utter.rate = 0.85;
+              utter.volume = 1.0;
+              window.speechSynthesis.speak(utter);
+            }
+          } catch (e) {}
+        } else if (type === "trumpet") {
+          // Loud brass fail trumpet (Wah-wah-waaaah!)
+          const notes = [
+            { freq: 311.13, start: 0, dur: 0.25 },
+            { freq: 293.66, start: 0.27, dur: 0.25 },
+            { freq: 277.18, start: 0.54, dur: 0.25 },
+            { freq: 261.63, start: 0.81, dur: 0.75 }
+          ];
+          notes.forEach((n, idx) => {
+            const o1 = audioCtx.createOscillator();
+            const o2 = audioCtx.createOscillator();
+            const filter = audioCtx.createBiquadFilter();
+            const g = audioCtx.createGain();
+            o1.type = "sawtooth";
+            o2.type = "sawtooth";
+            o1.frequency.setValueAtTime(n.freq, now + n.start);
+            o2.frequency.setValueAtTime(n.freq * 1.008, now + n.start);
+            if (idx === 3) {
+              o1.frequency.linearRampToValueAtTime(n.freq - 18, now + n.start + n.dur);
+              o2.frequency.linearRampToValueAtTime((n.freq - 18) * 1.008, now + n.start + n.dur);
+            }
+            filter.type = "lowpass";
+            filter.frequency.setValueAtTime(1600, now + n.start);
+            g.gain.setValueAtTime(0.36, now + n.start);
+            g.gain.exponentialRampToValueAtTime(0.01, now + n.start + n.dur);
+            o1.connect(filter);
+            o2.connect(filter);
+            filter.connect(g);
+            g.connect(audioCtx.destination);
+            o1.start(now + n.start);
+            o2.start(now + n.start);
+            o1.stop(now + n.start + n.dur);
+            o2.stop(now + n.start + n.dur);
           });
         }
       } catch (e) {}
@@ -752,7 +896,7 @@
       learnState.isPlayingAll = false;
       updatePlayAllBtn();
 
-      ["surahs", "learn", "game", "achievements"].forEach(t => {
+      ["surahs", "learn", "game", "avatar", "achievements"].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tabName);
       });
       document.querySelectorAll(".nav-tab").forEach(btn => {
@@ -765,13 +909,126 @@
         btn.classList.toggle("dark:text-slate-400", !active);
       });
       if (tabName === "achievements") renderAchievements();
+      if (tabName === "avatar") renderAvatarStudio();
       if (tabName === "surahs") renderSurahGrid();
+    }
+
+    function buildAvatarSvg(av) {
+      const bgObj = AVATAR_CATALOG.bg.find(x => x.id === av.bg) || AVATAR_CATALOG.bg[0];
+      const skinObj = AVATAR_CATALOG.skin.find(x => x.id === av.skin) || AVATAR_CATALOG.skin[1];
+      const bg = bgObj.color;
+      const skin = skinObj.color;
+
+      let headwearSvg = "";
+      if (av.headwear === "peci_black") {
+        headwearSvg = `<path d="M26 38 C26 22, 74 22, 74 38 L74 42 L26 42 Z" fill="#1e293b"/><rect x="26" y="38" width="48" height="4" fill="#334155"/>`;
+      } else if (av.headwear === "peci_white") {
+        headwearSvg = `<path d="M26 38 C26 22, 74 22, 74 38 L74 42 L26 42 Z" fill="#f8fafc"/><rect x="26" y="38" width="48" height="4" fill="#e2e8f0"/>`;
+      } else if (av.headwear === "hijab") {
+        headwearSvg = `<path d="M20 55 C20 20, 80 20, 80 55 L82 98 L18 98 Z" fill="#065f46"/><circle cx="50" cy="54" r="22" fill="${skin}"/>`;
+      } else if (av.headwear === "turban") {
+        headwearSvg = `<ellipse cx="50" cy="30" rx="28" ry="13" fill="#ffffff"/><path d="M24 32 Q50 22 76 32" stroke="#cbd5e1" stroke-width="2" fill="none"/><circle cx="50" cy="24" r="4" fill="#f59e0b"/>`;
+      } else if (av.headwear === "crown") {
+        headwearSvg = `<path d="M28 38 L32 20 L42 30 L50 16 L58 30 L68 20 L72 38 Z" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>`;
+      }
+
+      let exprSvg = "";
+      if (av.expression === "smile") {
+        exprSvg = `<circle cx="41" cy="52" r="3" fill="#1e293b"/><circle cx="59" cy="52" r="3" fill="#1e293b"/><path d="M42 63 Q50 70 58 63" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" fill="none"/>`;
+      } else if (av.expression === "happy") {
+        exprSvg = `<path d="M37 52 Q41 47 45 52" stroke="#1e293b" stroke-width="2.5" fill="none"/><path d="M55 52 Q59 47 63 52" stroke="#1e293b" stroke-width="2.5" fill="none"/><path d="M40 62 Q50 73 60 62 Z" fill="#ef4444"/>`;
+      } else if (av.expression === "star") {
+        exprSvg = `<text x="36" y="55" font-size="10" fill="#f59e0b">★</text><text x="54" y="55" font-size="10" fill="#f59e0b">★</text><path d="M42 63 Q50 70 58 63" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" fill="none"/>`;
+      }
+
+      let accSvg = "";
+      if (av.accessory === "glasses") {
+        accSvg = `<circle cx="41" cy="52" r="7" fill="none" stroke="#1e293b" stroke-width="2"/><circle cx="59" cy="52" r="7" fill="none" stroke="#1e293b" stroke-width="2"/><line x1="48" y1="52" x2="52" y2="52" stroke="#1e293b" stroke-width="2"/>`;
+      } else if (av.accessory === "shades") {
+        accSvg = `<rect x="33" y="46" width="16" height="10" rx="3" fill="#0f172a"/><rect x="51" y="46" width="16" height="10" rx="3" fill="#0f172a"/><line x1="49" y1="50" x2="51" y2="50" stroke="#0f172a" stroke-width="2"/>`;
+      } else if (av.accessory === "headset") {
+        accSvg = `<path d="M23 54 C23 28, 77 28, 77 54" fill="none" stroke="#334155" stroke-width="4"/><rect x="19" y="46" width="7" height="15" rx="3" fill="#10b981"/><rect x="74" y="46" width="7" height="15" rx="3" fill="#10b981"/>`;
+      }
+
+      return `<svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <rect width="100" height="100" fill="${bg}"/>
+        <circle cx="50" cy="96" r="28" fill="#0f766e"/>
+        <circle cx="50" cy="54" r="24" fill="${skin}"/>
+        ${headwearSvg}
+        ${exprSvg}
+        ${accSvg}
+      </svg>`;
+    }
+
+    let activeAvatarCat = "bg";
+    function renderAvatarStudio() {
+      document.getElementById("avatar-coins-bal").textContent = state.coins;
+      document.getElementById("avatar-big-preview").innerHTML = buildAvatarSvg(state.avatar);
+
+      document.querySelectorAll(".acat-btn").forEach(b => {
+        const active = b.dataset.acat === activeAvatarCat;
+        b.classList.toggle("bg-emerald-600", active);
+        b.classList.toggle("text-white", active);
+        b.classList.toggle("bg-slate-100", !active);
+        b.classList.toggle("dark:bg-slate-800", !active);
+        b.classList.toggle("text-slate-600", !active);
+        b.classList.toggle("dark:text-slate-300", !active);
+      });
+
+      const items = AVATAR_CATALOG[activeAvatarCat] || [];
+      const grid = document.getElementById("avatar-items-grid");
+      grid.innerHTML = items.map(item => {
+        const key = `${activeAvatarCat}:${item.id}`;
+        const unlocked = item.price === 0 || state.unlockedAvatar.includes(key);
+        const equipped = state.avatar[activeAvatarCat] === item.id;
+
+        return `
+          <button type="button" data-av-item="${item.id}" class="p-3.5 rounded-2xl border-2 ${equipped ? 'border-emerald-600 bg-emerald-50/70 dark:bg-emerald-950/40' : 'border-slate-200 dark:border-slate-700 hover:border-emerald-400 bg-white dark:bg-slate-800/50'} text-left flex flex-col justify-between gap-2 transition">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-xs sm:text-sm">${item.name}</span>
+              ${item.color ? `<span class="w-4 h-4 rounded-full border border-black/15" style="background:${item.color}"></span>` : ''}
+            </div>
+            <div class="text-[11px] font-bold ${equipped ? 'text-emerald-600 dark:text-emerald-400' : unlocked ? 'text-slate-500' : 'text-yellow-600 dark:text-yellow-400'}">
+              ${equipped ? '✓ Dipakai' : unlocked ? 'Milikmu (Pakai)' : `🪙 ${item.price} Koin`}
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-av-item]").forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.avItem;
+          const item = items.find(x => x.id === id);
+          const key = `${activeAvatarCat}:${id}`;
+          const unlocked = item.price === 0 || state.unlockedAvatar.includes(key);
+          if (unlocked) {
+            state.avatar[activeAvatarCat] = id;
+            playSfx("correct");
+            saveState();
+            renderAvatarStudio();
+          } else if (state.coins >= item.price) {
+            state.coins -= item.price;
+            state.unlockedAvatar.push(key);
+            state.avatar[activeAvatarCat] = id;
+            playSfx("win");
+            saveState();
+            renderAvatarStudio();
+            showToast(`Berhasil membeli ${item.name}!`, "success");
+          } else {
+            playSfx("trumpet");
+            showToast(`Koin kurang! Butuh ${item.price} koin.`, "error");
+          }
+        };
+      });
     }
 
     function updateHeaderStats() {
       document.getElementById("stat-xp").textContent = state.xp;
+      document.getElementById("stat-coins").textContent = state.coins;
       document.getElementById("stat-streak").textContent = state.streak;
       document.getElementById("stat-mastered").textContent = state.mastered.length;
+      const headerAv = document.getElementById("header-avatar-preview");
+      if (headerAv) headerAv.innerHTML = buildAvatarSvg(state.avatar);
     }
 
     function renderSurahGrid() {
@@ -1301,7 +1558,7 @@
         icon.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>`;
         title.textContent = "Masya Allah, Benar! (+20 XP)";
       } else {
-        playSfx("wrong");
+        playSfx("trumpet");
         gameState.hearts--;
         state.streak = 0;
 
@@ -1328,22 +1585,26 @@
     function finishGame() {
       stopAudio();
       state.gamesPlayed++;
+      const totalAnswered = gameState.hearts <= 0 ? gameState.currentQ + 1 : gameState.totalQuestions;
+      const acc = Math.round((gameState.correctCount / Math.max(1, totalAnswered)) * 100);
+      const earnedCoins = (gameState.hearts > 0 ? 25 : 5) + (gameState.correctCount * 5);
+      state.coins += earnedCoins;
       saveState();
 
       document.getElementById("game-stage").classList.add("hidden");
       document.getElementById("game-result").classList.remove("hidden");
 
-      const totalAnswered = gameState.hearts <= 0 ? gameState.currentQ + 1 : gameState.totalQuestions;
-      const acc = Math.round((gameState.correctCount / Math.max(1, totalAnswered)) * 100);
-
       document.getElementById("res-score").textContent = gameState.score;
+      document.getElementById("res-coins").textContent = `+${earnedCoins}`;
       document.getElementById("res-correct").textContent = `${gameState.correctCount}/${totalAnswered}`;
       document.getElementById("res-accuracy").textContent = `${acc}%`;
-      document.getElementById("res-title").textContent = gameState.hearts > 0 ? "Masya Allah, Selesai!" : "Kesempatan Habis, Terus Berlatih!";
+      document.getElementById("res-title").textContent = gameState.hearts > 0 ? "Masya Allah, Selesai! SIUUU!" : "Gagal! Kesempatan Habis!";
 
-      if (acc >= 60) {
-        playSfx("win");
-        try { confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 } }); } catch (e) {}
+      if (gameState.hearts > 0) {
+        playSfx("siuuu");
+        try { confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } }); } catch (e) {}
+      } else {
+        playSfx("trumpet");
       }
     }
 
@@ -1399,8 +1660,15 @@
         });
       });
 
-      // Hero quick game button
+      // Hero quick game button & header avatar shortcut
       document.getElementById("btn-quick-play-game").addEventListener("click", () => switchTab("game"));
+      document.getElementById("btn-header-avatar").addEventListener("click", () => switchTab("avatar"));
+      document.querySelectorAll(".acat-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeAvatarCat = btn.dataset.acat;
+          renderAvatarStudio();
+        });
+      });
 
       // Theme toggle
       document.getElementById("btn-theme").addEventListener("click", () => {
@@ -1491,10 +1759,11 @@
         if (!state.mastered.includes(learnState.surahId)) {
           state.mastered.push(learnState.surahId);
           state.xp += 50;
-          playSfx("win");
+          state.coins += 30;
+          playSfx("siuuu");
           try { confetti({ particleCount: 50, spread: 50, origin: { y: 0.7 } }); } catch (e) {}
           saveState();
-          showToast("Alhamdulillah! Surah ditandai sudah hafal (+50 XP)", "success");
+          showToast("Alhamdulillah! Surah hafal (+50 XP & +30 Koin)", "success");
         } else {
           showToast("Surah ini sudah ada dalam daftar hafalanmu.");
         }
@@ -1531,7 +1800,7 @@
         document.getElementById("reset-modal").classList.add("hidden");
       });
       document.getElementById("btn-confirm-reset").addEventListener("click", () => {
-        state = { xp: 0, streak: 0, bestStreak: 0, gamesPlayed: 0, mastered: [], inProgress: [], reciter: state.reciter, sfxEnabled: state.sfxEnabled, darkMode: state.darkMode };
+        state = { xp: 0, coins: 0, streak: 0, bestStreak: 0, gamesPlayed: 0, mastered: [], inProgress: [], reciter: state.reciter, sfxEnabled: state.sfxEnabled, darkMode: state.darkMode, avatar: { bg: "emerald", skin: "medium", headwear: "peci_black", accessory: "none", expression: "smile" }, unlockedAvatar: ["bg:emerald", "skin:light", "skin:medium", "skin:tan", "skin:dark", "headwear:none", "headwear:peci_black", "accessory:none", "expression:smile"] };
         saveState();
         document.getElementById("reset-modal").classList.add("hidden");
         renderAchievements();
