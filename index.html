@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hafiz Juz 30 — Game Menghafal Al-Qur'an Interaktif</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            arabic: ['Amiri', 'Traditional Arabic', 'serif'],
+          },
+          colors: {
+            emerald: {
+              950: '#022c22',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .font-arabic {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      line-height: 2.1;
+    }
+    .islamic-pattern {
+      background-image: radial-gradient(rgba(16, 185, 129, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .dark .islamic-pattern {
+      background-image: radial-gradient(rgba(16, 185, 129, 0.12) 1px, transparent 1px);
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.15); opacity: 0; }
+      100% { transform: scale(1.15); opacity: 0; }
+    }
+    .audio-pulse::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 2px solid #10b981;
+      animation: pulse-ring 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.35s ease-in-out;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(16, 185, 129, 0.3); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(16, 185, 129, 0.5); }
+  </style>
+</head>
+<body class="bg-stone-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen islamic-pattern transition-colors duration-200">
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-emerald-900/10 dark:border-emerald-500/15">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-700 to-emerald-900 text-amber-300 flex items-center justify-center shadow-md shadow-emerald-900/20">
+          <i data-lucide="book-open" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-emerald-950 dark:text-emerald-50 leading-tight">
+            Hafiz Juz 30
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Game & Muraja'ah Audio</p>
+        </div>
+      </div>
+
+      <!-- Player Stats -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-700/40 text-amber-700 dark:text-amber-300 text-xs font-bold" title="Total XP">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i>
+          <span id="stat-xp">0</span> XP
+        </div>
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-50 dark:bg-orange-950/50 border border-orange-200/80 dark:border-orange-700/40 text-orange-700 dark:text-orange-300 text-xs font-bold" title="Streak Beruntun">
+          <i data-lucide="flame" class="w-3.5 h-3.5 text-orange-500"></i>
+          <span id="stat-streak">0</span>
+        </div>
+        <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-700/40 text-emerald-800 dark:text-emerald-300 text-xs font-bold" title="Surah Dikuasai">
+          <i data-lucide="award" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>
+          <span id="stat-mastered">0</span>/37 Surah
+        </div>
+
+        <!-- SFX Toggle -->
+        <button id="btn-sfx" type="button" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" title="Efek Suara">
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="btn-theme" type="button" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" title="Ganti Tema">
+          <i data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-6xl mx-auto px-4 flex items-center gap-1 overflow-x-auto pb-0">
+      <button data-tab="surahs" class="nav-tab px-4 py-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-700 dark:text-emerald-400 whitespace-nowrap flex items-center gap-2 transition">
+        <i data-lucide="layout-grid" class="w-4 h-4"></i> Daftar Surah (37)
+      </button>
+      <button data-tab="learn" class="nav-tab px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-2 transition">
+        <i data-lucide="headphones" class="w-4 h-4"></i> Muraja'ah Audio
+      </button>
+      <button data-tab="game" class="nav-tab px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-2 transition">
+        <i data-lucide="gamepad-2" class="w-4 h-4"></i> Arena Game
+      </button>
+      <button data-tab="achievements" class="nav-tab px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap flex items-center gap-2 transition">
+        <i data-lucide="trophy" class="w-4 h-4"></i> Pencapaian
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 py-6">
+
+    <!-- ==================== TAB 1: SURAH LIST ==================== -->
+    <section id="view-surahs" class="space-y-6">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 text-white p-6 sm:p-8 shadow-xl shadow-emerald-950/15">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="max-w-xl space-y-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-amber-200 text-xs font-semibold">
+              <i data-lucide="star" class="w-3.5 h-3.5"></i> Juz 'Amma Interaktif
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              Hafalkan Juz 30 dengan Mudah & Menyenangkan
+            </h2>
+            <p class="text-emerald-100/90 text-sm sm:text-base">
+              Pilih surah di bawah untuk mendengarkan murottal ayat demi ayat dengan fitur pengulangan (tikrar), atau uji hafalanmu lewat 3 mode game interaktif.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button id="btn-quick-play-game" type="button" class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-sm shadow-lg shadow-amber-500/20 flex items-center gap-2 transition transform active:scale-95">
+              <i data-lucide="play" class="w-4 h-4 fill-current"></i> Main Game Sekarang
+            </button>
+          </div>
+        </div>
+        <!-- Decorative Circles -->
+        <div class="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-emerald-500/20 blur-2xl"></div>
+        <div class="absolute right-20 -bottom-12 w-36 h-36 rounded-full bg-amber-400/15 blur-xl"></div>
+      </div>
+
+      <!-- Filters & Reciter Selection -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="search-surah" type="text" placeholder="Cari surah (contoh: An-Nas, Al-Muthaffifin, 112)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filter-status" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">Semua Surah (37)</option>
+            <option value="mastered">Sudah Dikuasai</option>
+            <option value="inprogress">Sedang Dihafal</option>
+            <option value="unstarted">Belum Dimulai</option>
+          </select>
+          <select id="select-reciter" class="px-3.5 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" title="Pilih Qari Murottal">
+            <option value="ar.alafasy">Qari: Mishary Alafasy</option>
+            <option value="ar.abdulbasitmurattal">Qari: Abdul Basit</option>
+            <option value="ar.husary">Qari: Al-Husary</option>
+            <option value="ar.shaatree">Qari: Abu Bakr Al-Shatri</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Surah Grid -->
+      <div id="surah-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 2: MURAJA'AH AUDIO ==================== -->
+    <section id="view-learn" class="hidden space-y-5">
+      <!-- Top Control Bar -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button id="btn-back-surahs" type="button" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Kembali ke Daftar Surah">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="learn-surah-title" class="text-lg sm:text-xl font-bold text-emerald-950 dark:text-emerald-50">An-Nas (114)</h2>
+              <span id="learn-surah-arabic" class="font-arabic text-xl text-emerald-700 dark:text-emerald-400">الناس</span>
+            </div>
+            <p id="learn-surah-meta" class="text-xs text-slate-500 dark:text-slate-400">Manusia • 6 Ayat • Makkiyah</p>
+          </div>
+        </div>
+
+        <!-- Audio & Display Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-play-all" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold flex items-center gap-2 shadow-sm transition">
+            <i data-lucide="play" class="w-4 h-4"></i> <span>Putar Surah</span>
+          </button>
+          <button id="btn-loop-mode" type="button" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 transition" title="Mode Pengulangan (Tikrar)">
+            <i data-lucide="repeat" class="w-3.5 h-3.5"></i> <span id="loop-label">Ulang: 1x</span>
+          </button>
+          <select id="select-speed" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold focus:outline-none">
+            <option value="0.75">0.75x</option>
+            <option value="1" selected>1.0x</option>
+            <option value="1.25">1.25x</option>
+          </select>
+          <button id="btn-toggle-arabic" type="button" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="eye-off" class="w-3.5 h-3.5"></i> <span>Sembunyikan Arab</span>
+          </button>
+          <button id="btn-toggle-trans" type="button" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="languages" class="w-3.5 h-3.5"></i> <span>Terjemah</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bismillah Banner -->
+      <div id="bismillah-banner" class="text-center py-4 px-6 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40">
+        <p class="font-arabic text-2xl sm:text-3xl text-emerald-900 dark:text-emerald-200">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>
+        <p class="text-xs text-emerald-700/80 dark:text-emerald-400/80 mt-1">Dengan nama Allah Yang Maha Pengasih, Maha Penyayang</p>
+      </div>
+
+      <!-- Loading State -->
+      <div id="learn-loading" class="hidden py-12 text-center space-y-3">
+        <div class="w-10 h-10 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mx-auto"></div>
+        <p class="text-sm text-slate-500 dark:text-slate-400">Memuat teks ayat & audio murottal...</p>
+      </div>
+
+      <!-- Ayahs List -->
+      <div id="ayah-list" class="space-y-3"></div>
+
+      <!-- Bottom Action -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <button id="btn-mark-memorized" type="button" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm flex items-center gap-2 shadow-sm transition">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i> Tandai Surah Sudah Hafal (+50 XP)
+        </button>
+        <button id="btn-test-this-surah" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm flex items-center gap-2 shadow-sm transition">
+          <i data-lucide="gamepad-2" class="w-4 h-4"></i> Uji Hafalan Surah Ini
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: GAME ARENA ==================== -->
+    <section id="view-game" class="hidden space-y-6">
+      <!-- Game Setup Screen -->
+      <div id="game-setup" class="space-y-6">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-5">
+          <div>
+            <h2 class="text-xl font-extrabold text-emerald-950 dark:text-emerald-50">Pilih Mode Permainan</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Uji kekuatan hafalan Juz 30 kamu dengan audio murottal asli.</p>
+          </div>
+
+          <!-- Game Mode Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <button type="button" data-mode="sambung" class="mode-card text-left p-5 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 dark:bg-emerald-950/40 transition">
+              <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-3">
+                <i data-lucide="link" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-base text-emerald-950 dark:text-emerald-50">Sambung Ayat</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Dengarkan & baca satu ayat, lalu pilih ayat lanjutannya yang tepat dari 4 opsi audio.</p>
+            </button>
+
+            <button type="button" data-mode="susun" class="mode-card text-left p-5 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-emerald-400 bg-white dark:bg-slate-800/50 transition">
+              <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center mb-3">
+                <i data-lucide="puzzle" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-base text-emerald-950 dark:text-emerald-50">Susun Kata Ayat</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Dengarkan audio ayat, lalu susun potongan kata Arab yang diacak menjadi ayat yang benar.</p>
+            </button>
+
+            <button type="button" data-mode="tebak" class="mode-card text-left p-5 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-emerald-400 bg-white dark:bg-slate-800/50 transition">
+              <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center mb-3">
+                <i data-lucide="ear" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-base text-emerald-950 dark:text-emerald-50">Tebak Surah (Audio)</h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Tebak nama surah hanya dari lantunan audio ayat tanpa melihat teks terlebih dahulu!</p>
+            </button>
+          </div>
+
+          <!-- Scope & Difficulty -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Cakupan Surah</label>
+              <select id="game-scope" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="short">Surah Pendek (Ad-Duha – An-Nas)</option>
+                <option value="medium">Surah Menengah (Al-A'la – Al-Lail)</option>
+                <option value="long">Surah Panjang (An-Naba' – At-Tariq)</option>
+                <option value="all">Semua Juz 30 (Acak 37 Surah)</option>
+                <option value="single">Surah Tertentu...</option>
+              </select>
+            </div>
+            <div id="single-surah-wrapper" class="hidden">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Pilih Surah</label>
+              <select id="game-single-surah" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5"
